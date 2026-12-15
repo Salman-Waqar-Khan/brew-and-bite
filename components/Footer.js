@@ -32,9 +32,8 @@ export default function Footer() {
       </div>
 
       <div className="border-t border-white/15">
-        <div className="page-container flex flex-col items-center justify-between gap-1 py-4 text-xs text-white/70 sm:flex-row">
+        <div className="page-container py-4 text-center text-xs text-white/70">
           <p>&copy; Brew &amp; Bite. All rights reserved.</p>
-          <p>Sample caf&eacute;: online orders are not prepared.</p>
         </div>
       </div>
     </footer>
