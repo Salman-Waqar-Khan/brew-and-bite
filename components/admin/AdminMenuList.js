@@ -145,11 +145,16 @@ export default function AdminMenuList() {
                         <div className="flex flex-wrap items-center gap-4">
                           <div
                             aria-hidden="true"
-                            className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-wash text-3xl ${
+                            className={`flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-wash text-3xl ${
                               item.isAvailable ? "" : "grayscale"
                             }`}
                           >
-                            {CATEGORY_EMOJI[item.category] ?? "🍽️"}
+                            {item.imageUrl ? (
+                              // eslint-disable-next-line @next/next/no-img-element
+                              <img src={item.imageUrl} alt="" className="h-full w-full object-cover" />
+                            ) : (
+                              (CATEGORY_EMOJI[item.category] ?? "🍽️")
+                            )}
                           </div>
 
                           <div className="min-w-0 flex-1">

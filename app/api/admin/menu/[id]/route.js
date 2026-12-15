@@ -4,7 +4,9 @@ import { requireAdmin } from "@/lib/auth";
 import { connectToDatabase } from "@/lib/db";
 import { menuItemSchema, isValidId } from "@/lib/menuItemSchema";
 import { toAdminMenuItem } from "@/lib/adminSerializers";
+import { getUploadedImageId } from "@/lib/imageUpload";
 import MenuItem from "@/models/MenuItem";
+import MenuImage from "@/models/MenuImage";
 
 // In this version of Next.js, "params" is a promise, so we "await" it to get the id.
 
@@ -65,14 +67,23 @@ export async function PATCH(request, { params }) {
 
   try {
     await connectToDatabase();
-    const updated = await MenuItem.findByIdAndUpdate(
+    // "before" = we also get the old picture link, so we can delete the old upload afterwards.
+    const before = await MenuItem.findByIdAndUpdate(
       id,
       { $set: parsed.data },
-      { returnDocument: "after", runValidators: true }
+      { returnDocument: "before", runValidators: true }
     ).lean();
-    if (!updated) {
+    if (!before) {
       return NextResponse.json({ error: "Item not found." }, { status: 404 });
     }
+
+    // If the picture was replaced or removed, delete the old uploaded file (nobody needs it now).
+    const oldImageId = getUploadedImageId(before.imageUrl);
+    if (oldImageId && "imageUrl" in parsed.data && parsed.data.imageUrl !== before.imageUrl) {
+      await MenuImage.findByIdAndDelete(oldImageId);
+    }
+
+    const updated = await MenuItem.findById(id).lean();
     return NextResponse.json({ item: toAdminMenuItem(updated) });
   } catch (error) {
     console.error("PATCH /api/admin/menu/[id] failed:", error.message);
@@ -97,6 +108,9 @@ export async function DELETE(request, { params }) {
     if (!deleted) {
       return NextResponse.json({ error: "Item not found." }, { status: 404 });
     }
+    // Also remove its uploaded photo, if it had one.
+    const imageId = getUploadedImageId(deleted.imageUrl);
+    if (imageId) await MenuImage.findByIdAndDelete(imageId);
     return NextResponse.json({ ok: true });
   } catch (error) {
     console.error("DELETE /api/admin/menu/[id] failed:", error.message);

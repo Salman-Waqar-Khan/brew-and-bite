@@ -1,11 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { z } from "zod";
-import { CATEGORIES } from "@/lib/constants";
-import { adminFetch } from "@/lib/adminFetch";
+import { CATEGORIES, CATEGORY_EMOJI } from "@/lib/constants";
+import { adminFetch, adminUploadImage } from "@/lib/adminFetch";
+import { resizeImage } from "@/lib/resizeImage";
 import {
   menuItemSchema,
   dollarsToCents,
@@ -29,6 +30,44 @@ export default function MenuItemForm({ item }) {
   const [formError, setFormError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  // A photo chosen from the computer. It is only uploaded when the admin clicks Save,
+  // so cancelling the form never leaves stray files behind.
+  const [file, setFile] = useState(null);
+  const [previewUrl, setPreviewUrl] = useState(""); // temporary local preview of that file
+  const [uploadedUrl, setUploadedUrl] = useState(""); // set once uploaded (reused if saving is retried)
+
+  // Free the preview from memory when it changes or the page closes.
+  useEffect(() => {
+    return () => {
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+    };
+  }, [previewUrl]);
+
+  function handleFileChange(event) {
+    const chosen = event.target.files?.[0];
+    event.target.value = ""; // lets the admin pick the same file again later
+    if (!chosen) return;
+
+    if (!chosen.type.startsWith("image/")) {
+      setFieldErrors((current) => ({ ...current, imageUrl: ["Please choose a photo (JPG, PNG or WebP)."] }));
+      return;
+    }
+    setFieldErrors((current) => ({ ...current, imageUrl: undefined }));
+    setFile(chosen);
+    setUploadedUrl("");
+    setPreviewUrl(URL.createObjectURL(chosen));
+  }
+
+  function handleRemovePhoto() {
+    setFile(null);
+    setPreviewUrl("");
+    setUploadedUrl("");
+    setImageUrl("");
+  }
+
+  // What to show in the preview box: the new file first, then the saved/pasted link.
+  const shownImage = previewUrl || (imageUrl && !fieldErrors.imageUrl ? imageUrl : "");
+
   async function handleSubmit(event) {
     event.preventDefault();
     setFormError("");
@@ -39,7 +78,15 @@ export default function MenuItemForm({ item }) {
       setFieldErrors({ priceCents: ["Enter a price like 4.50 (numbers only)."] });
       return;
     }
-    const payload = { name, description, priceCents, category, imageUrl, isAvailable };
+    // A chosen photo replaces whatever is in the link box.
+    const payload = {
+      name,
+      description,
+      priceCents,
+      category,
+      imageUrl: file ? "" : imageUrl,
+      isAvailable,
+    };
     const result = menuItemSchema.safeParse(payload);
     if (!result.success) {
       setFieldErrors(z.flattenError(result.error).fieldErrors);
@@ -47,13 +94,40 @@ export default function MenuItemForm({ item }) {
     }
     setFieldErrors({});
 
-    // 2. Save it.
     setIsSubmitting(true);
+
+    // 2. Upload the photo first (if one was chosen), then use its link.
+    let finalImageUrl = result.data.imageUrl;
+    if (file) {
+      if (uploadedUrl) {
+        finalImageUrl = uploadedUrl; // already uploaded on an earlier try
+      } else {
+        try {
+          const smallPhoto = await resizeImage(file);
+          const upload = await adminUploadImage(smallPhoto);
+          if (!upload.ok) {
+            if (upload.status !== 401) {
+              setFormError(upload.data?.error ?? "Could not upload the photo. Please try again.");
+            }
+            setIsSubmitting(false);
+            return;
+          }
+          finalImageUrl = upload.data.url;
+          setUploadedUrl(finalImageUrl);
+        } catch (error) {
+          setFormError(error.message);
+          setIsSubmitting(false);
+          return;
+        }
+      }
+    }
+
+    // 3. Save the item.
     const response = await adminFetch(
       isEditing ? `/api/admin/menu/${item.id}` : "/api/admin/menu",
       {
         method: isEditing ? "PATCH" : "POST",
-        body: JSON.stringify(result.data),
+        body: JSON.stringify({ ...result.data, imageUrl: finalImageUrl }),
       }
     );
 
@@ -167,22 +241,63 @@ export default function MenuItemForm({ item }) {
         </div>
 
         <div>
-          <label htmlFor="imageUrl" className="field-label">
-            Image link <span className="font-normal text-teal-muted">(optional)</span>
+          <span className="field-label">
+            Photo <span className="font-normal text-teal-muted">(optional)</span>
+          </span>
+
+          <div className="mt-2 flex flex-wrap items-center gap-4">
+            {/* Preview box: the chosen photo, or the category icon when there is none */}
+            <div className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-wash text-5xl">
+              {shownImage ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={shownImage} alt="Preview of the menu item" className="h-full w-full object-cover" />
+              ) : (
+                <span aria-hidden="true">{CATEGORY_EMOJI[category] ?? "🍽️"}</span>
+              )}
+            </div>
+
+            <div className="flex flex-wrap gap-2">
+              <label htmlFor="photo" className="btn btn-sm btn-secondary">
+                {shownImage ? "Change photo" : "Upload photo"}
+              </label>
+              <input
+                id="photo"
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                onChange={handleFileChange}
+                className="sr-only"
+              />
+              {shownImage && (
+                <button type="button" onClick={handleRemovePhoto} className="btn-link self-center">
+                  Remove photo
+                </button>
+              )}
+            </div>
+          </div>
+          <p className="mt-2 text-sm text-teal-muted">
+            JPG, PNG or WebP. It is shrunk automatically before upload. Only use pictures you have
+            the right to use.
+          </p>
+
+          <label htmlFor="imageUrl" className="field-label mt-4">
+            Or paste an image link <span className="font-normal text-teal-muted">(optional)</span>
           </label>
           <input
             id="imageUrl"
-            type="url"
+            type="text"
+            inputMode="url"
             placeholder="https://..."
             maxLength={500}
             value={imageUrl}
-            onChange={(event) => setImageUrl(event.target.value)}
+            onChange={(event) => {
+              setImageUrl(event.target.value);
+              setFile(null); // typing a link replaces a chosen file
+              setPreviewUrl("");
+              setUploadedUrl("");
+            }}
             className="field-input"
             {...errorProps("imageUrl")}
           />
-          <p className="mt-1 text-sm text-teal-muted">
-            Leave empty to show a category icon instead. Only use pictures you have the right to use.
-          </p>
           {renderError("imageUrl")}
         </div>
 

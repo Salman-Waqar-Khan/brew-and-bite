@@ -84,6 +84,16 @@ body {
     cursor: pointer;
   }
 
+  /* A label styled as a button (the "Upload photo" button) is clickable, and shows a
+     focus ring when its hidden file input is reached with the keyboard */
+  label.btn {
+    cursor: pointer;
+  }
+  label.btn:has(+ input:focus-visible) {
+    outline: 3px solid var(--color-coral);
+    outline-offset: 3px;
+  }
+
   /* Text cursor in fields where you type */
   textarea,
   input:where(:not([type="button"], [type="submit"], [type="reset"], [type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"])) {
