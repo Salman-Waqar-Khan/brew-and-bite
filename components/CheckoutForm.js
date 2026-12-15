@@ -246,7 +246,8 @@ export default function CheckoutForm() {
           </div>
 
           <p className="notice-sun text-sm">
-            This is a demo cafe: please use a made-up name and phone number.
+            This is a sample café and orders aren&apos;t prepared, so please use a made-up name
+            and phone number.
           </p>
 
           <button type="submit" disabled={isSubmitting} className="btn btn-primary w-full">

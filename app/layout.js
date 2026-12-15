@@ -14,9 +14,9 @@ const fraunces = Fraunces({
 });
 
 export const metadata = {
-  title: "Brew & Bite | Menu",
+  title: "Brew & Bite | Order Ahead for Pickup",
   description:
-    "Browse the Brew & Bite menu. A fictional cafe built as a portfolio demo.",
+    "Fresh coffee, tea, pastries and sandwiches. Order ahead at Brew & Bite, skip the line and pay at the counter when you pick up.",
 };
 
 // The outermost page frame, shared by everything. The visible shell

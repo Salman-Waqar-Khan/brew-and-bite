@@ -98,12 +98,26 @@ export default function MenuBrowser() {
         />
 
         <div className="page-container relative py-10 sm:py-14">
-          <p className="eyebrow">Fresh daily &middot; Pickup only</p>
-          <h1 className="font-display mt-2 text-4xl font-bold sm:text-5xl">Our Menu</h1>
+          <p className="eyebrow">Fresh daily &middot; Ready for pickup</p>
+          <h1 className="font-display mt-2 max-w-2xl text-4xl font-bold leading-tight sm:text-5xl">
+            Great coffee, ready when you are.
+          </h1>
           <span aria-hidden="true" className="mt-3 block h-1.5 w-16 rounded-full bg-sun" />
           <p className="mt-4 max-w-xl text-lg text-white/90">
-            Order ahead, skip the line, and pay at the counter when you pick it up.
+            Order ahead from your phone, skip the line, and pay at the counter when you pick up.
           </p>
+
+          <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold text-white">
+            <li className="flex items-center gap-2">
+              <span aria-hidden="true">☕</span> Made fresh daily
+            </li>
+            <li className="flex items-center gap-2">
+              <span aria-hidden="true">⏱️</span> Ready in about 10 minutes
+            </li>
+            <li className="flex items-center gap-2">
+              <span aria-hidden="true">💵</span> Pay at the counter
+            </li>
+          </ul>
         </div>
       </section>
 
