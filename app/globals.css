@@ -1,0 +1,207 @@
+@import "tailwindcss";
+
+/* =====================================================================
+   BREW & BITE DESIGN SYSTEM  (v2: fresh teal, coral and sunshine)
+   Deep teal for hero and strong text, bright coral for primary actions and
+   prices, sunny yellow for small accents, clean white / light mint surfaces.
+   Full guide: docs/design-system.md
+
+   Tailwind turns every --color-* below into classes, for example:
+   bg-mint, text-teal, border-line, bg-coral, text-coral-dark.
+   ===================================================================== */
+
+@theme {
+  /* Surfaces */
+  --color-mint: #f2fbf7;   /* page background (very light mint) */
+  --color-paper: #ffffff;  /* cards and panels */
+  --color-wash: #ddf2ea;   /* soft mint fill: tiles, skeletons, hovers */
+  --color-line: #c3e3d7;   /* light borders and dividers */
+  --color-field: #5e998a;  /* borders of form fields (3:1 contrast so they are easy to see) */
+
+  /* Text and hero */
+  --color-teal: #0a4a45;        /* hero, footer, headings and main text */
+  --color-teal-muted: #3f6761;  /* secondary text (6:1 on white) */
+
+  /* Primary action colour */
+  --color-coral: #d93a25;       /* buttons and prices (white text: 4.6:1) */
+  --color-coral-dark: #b72b18;  /* button hover, coral text on tinted backgrounds */
+  --color-coral-soft: #ffe6e0;  /* soft coral tint: pastry tiles, outline-button hover */
+
+  /* Sunny yellow: SMALL accents only (badges, rules, markers). Put teal text on it. */
+  --color-sun: #ffc933;
+  --color-sun-soft: #fff3bf;
+
+  /* Sold-out: a cool slate that looks nothing like coral, yellow or teal */
+  --color-stone: #4a5f5b;
+  --color-stone-soft: #e6ecea;
+
+  /* Errors */
+  --color-danger: #9f1239;
+  --color-danger-soft: #fff1f3;
+
+  --shadow-card: 0 1px 2px rgb(10 74 69 / 0.08), 0 6px 16px rgb(10 74 69 / 0.08);
+  --shadow-lift: 0 2px 4px rgb(10 74 69 / 0.1), 0 12px 28px rgb(10 74 69 / 0.16);
+}
+
+/* Fonts come from app/layout.js (next/font). */
+@theme inline {
+  --font-sans: var(--font-geist-sans), system-ui, sans-serif;
+  --font-display: var(--font-fraunces), Georgia, serif; /* headings: class "font-display" */
+}
+
+:root {
+  color-scheme: light;
+}
+
+body {
+  background: var(--color-mint);
+  color: var(--color-teal);
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  line-height: 1.55;
+}
+
+/* =====================================================================
+   MOUSE CURSORS
+   Tailwind v4's reset gives buttons the plain arrow cursor, so we turn the
+   hand back on here, once, for everything clickable. Components must NOT set
+   their own cursor (except "disabled:cursor-not-allowed" which matches the
+   rules below). Menu cards are not clickable, so they keep the normal arrow.
+   ===================================================================== */
+@layer base {
+  /* Hand pointer: buttons, links, tabs, and other clickable controls */
+  a[href],
+  button,
+  summary,
+  select,
+  [role="button"],
+  [role="tab"],
+  input:where([type="button"], [type="submit"], [type="reset"], [type="checkbox"], [type="radio"]) {
+    cursor: pointer;
+  }
+
+  /* A label wrapped around a checkbox or radio is clickable too */
+  label:has(> input:where([type="checkbox"], [type="radio"])) {
+    cursor: pointer;
+  }
+
+  /* Text cursor in fields where you type */
+  textarea,
+  input:where(:not([type="button"], [type="submit"], [type="reset"], [type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"])) {
+    cursor: text;
+  }
+
+  /* Disabled controls: "not allowed" sign (these rules are more specific, so they win) */
+  button:disabled,
+  select:disabled,
+  textarea:disabled,
+  input:disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+}
+
+/* A clear keyboard focus ring on everything clickable. */
+:focus-visible {
+  outline: 3px solid var(--color-teal);
+  outline-offset: 2px;
+}
+/* On dark bands (class "on-dark") the ring turns yellow so it stays visible. */
+.on-dark :focus-visible {
+  outline-color: var(--color-sun);
+}
+
+/* Respect people who ask their device for less motion. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* =====================================================================
+   REUSABLE CLASSES
+   Use these instead of repeating long lists of Tailwind classes.
+   ===================================================================== */
+@layer components {
+  /* ---- Layout ---- */
+  .page-container {
+    @apply mx-auto w-full max-w-5xl px-4 sm:px-6;
+  }
+
+  /* ---- Buttons: combine .btn with ONE style: .btn-primary or .btn-secondary ---- */
+  .btn {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-6 py-2.5 text-base font-bold transition duration-150 disabled:opacity-60;
+  }
+  .btn-sm {
+    @apply min-h-10 px-4 py-1.5 text-sm; /* add next to .btn for a smaller button */
+  }
+  .btn-primary {
+    @apply bg-coral text-white shadow-sm hover:bg-coral-dark active:translate-y-px;
+  }
+  .btn-secondary {
+    @apply border-2 border-coral bg-white text-coral-dark hover:bg-coral-soft;
+  }
+  /* Small underlined text button, e.g. "Remove" */
+  .btn-link {
+    @apply text-sm font-semibold text-teal-muted underline underline-offset-2 hover:text-coral-dark;
+  }
+
+  /* ---- Surfaces ---- */
+  .card {
+    @apply rounded-2xl border-2 border-line bg-paper shadow-card;
+  }
+
+  /* ---- Forms ---- */
+  .field-label {
+    @apply block font-bold text-teal;
+  }
+  .field-input {
+    @apply mt-1.5 block w-full rounded-xl border-2 border-field bg-white px-4 py-3 text-teal placeholder:text-teal-muted focus:border-teal;
+  }
+  .field-input[aria-invalid="true"] {
+    @apply border-danger;
+  }
+  .field-error {
+    @apply mt-1.5 text-sm font-semibold text-danger;
+  }
+  .alert-error {
+    @apply rounded-xl border-2 border-danger/40 bg-danger-soft p-4 text-sm text-danger;
+  }
+
+  /* ---- Badges and notices ---- */
+  .badge {
+    @apply inline-flex items-center rounded-full px-3 py-1 text-xs font-extrabold uppercase tracking-wide;
+  }
+  .badge-sun {
+    @apply bg-sun text-teal;
+  }
+  .badge-soldout {
+    @apply bg-stone text-white;
+  }
+  .notice-sun {
+    @apply rounded-2xl border-2 border-sun bg-sun-soft p-4 font-semibold text-teal;
+  }
+
+  /* ---- Text styles ---- */
+  .eyebrow {
+    @apply text-sm font-extrabold uppercase tracking-widest text-coral-dark; /* small label above a heading */
+  }
+  .on-dark .eyebrow {
+    @apply text-sun;
+  }
+
+  /* ---- Filter tabs: a <button> with aria-pressed="true" on the selected one ---- */
+  .tab {
+    @apply flex min-h-11 shrink-0 items-center gap-2 rounded-full border-2 border-field bg-white px-5 text-sm font-bold text-teal transition-colors hover:bg-wash;
+  }
+  .tab[aria-pressed="true"] {
+    @apply border-teal bg-teal text-white;
+  }
+
+  /* ---- Quantity stepper buttons (+ and -) ---- */
+  .qty-btn {
+    @apply flex h-10 w-10 items-center justify-center rounded-full border-2 border-teal bg-white text-lg font-bold text-teal transition hover:bg-teal hover:text-white disabled:opacity-40;
+  }
+}
