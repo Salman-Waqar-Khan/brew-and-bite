@@ -4,6 +4,14 @@ An online menu and pickup-order app for a single, **fictional** cafe.
 
 > **This is a self-initiated portfolio demo.** It was not built for a client. "Brew & Bite" is not a real business, no real orders are taken, and nothing is charged. Please use made-up names and phone numbers if you try it.
 
+## Screenshots
+
+| Customer side | Admin side |
+|---|---|
+| ![Menu with search and category filters](docs/screenshots/menu.png) | ![Live orders dashboard](docs/screenshots/admin-orders.png) |
+| ![Cart](docs/screenshots/cart.png) | ![Menu management](docs/screenshots/admin-menu.png) |
+| ![Pickup checkout](docs/screenshots/checkout.png) | ![Add menu item with photo upload](docs/screenshots/admin-add-item.png) |
+
 ## What it does
 
 **Customers**
@@ -15,9 +23,10 @@ An online menu and pickup-order app for a single, **fictional** cafe.
 **Admin (one seeded account, no public sign-up)**
 - Log in and log out
 - Add, edit, delete, and mark menu items sold out
+- Upload a photo for each menu item (or paste an image link)
 - See orders, filter them by status, and move them through New → Preparing → Ready → Picked up (or Cancelled)
 
-**Not included on purpose:** online payments, customer accounts, delivery tracking, multiple restaurants, image uploads.
+**Not included on purpose:** online payments, customer accounts, delivery tracking, multiple restaurants.
 
 ## Tech stack
 
